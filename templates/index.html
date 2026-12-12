@@ -137,6 +137,39 @@
       </div>
     </section>
 
+    <section id="cartas" class="section">
+      <p class="eyebrow reveal">Valoración</p>
+      <h2 class="reveal">Cartas del equipo</h2>
+      <p class="nota reveal">
+        Valoración = 60 + 2 por gol + 1 por asistencia (máximo 99).
+        Bronce hasta 64, plata desde 65, oro desde 75 y especial desde 85.
+      </p>
+
+      <div class="cartas">
+        {% for c in cartas %}
+        <article class="carta nivel-{{ c.nivel }} reveal" data-carta style="--i: {{ loop.index0 }}">
+          <div class="carta-brillo"></div>
+          <div class="carta-dorsal">{{ c.dorsal }}</div>
+          {% if c.estado != 'Disponible' %}
+            <span class="carta-estado estado-{{ c.estado|lower }}">{{ c.estado }}</span>
+          {% endif %}
+          <div class="carta-cabeza">
+            <span class="carta-ovr">{{ c.ovr }}</span>
+            <span class="carta-pos">{{ c.posicion }}</span>
+          </div>
+          <h3 class="carta-nombre">{{ c.nombre }}</h3>
+          <dl class="carta-stats">
+            <div><dt>Goles</dt><dd>{{ c.goles }}</dd></div>
+            <div><dt>Asist.</dt><dd>{{ c.asistencias }}</dd></div>
+            <div><dt>Dorsal</dt><dd>{{ c.dorsal }}</dd></div>
+          </dl>
+        </article>
+        {% else %}
+        <p class="podio-vacio">No hay cartas para mostrar.</p>
+        {% endfor %}
+      </div>
+    </section>
+
     <section id="fichar" class="section">
       <p class="eyebrow reveal">Mercado</p>
       <h2 class="reveal">Fichar jugador</h2>
@@ -184,4 +217,5 @@
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/filtros.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/modal.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/cartas.js') }}" defer></script>
 {% endblock %}

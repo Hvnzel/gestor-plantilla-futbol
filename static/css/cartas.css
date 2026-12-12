@@ -1,0 +1,122 @@
+.nota { color: var(--muted); font-size: 0.9rem; max-width: 62ch; margin: -1.6rem 0 2.2rem; }
+
+.cartas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1.6rem;
+}
+
+/* ---------- Carta base ---------- */
+.carta {
+  --tinta: #0a0c13;
+  --tinta-suave: rgba(10, 12, 19, 0.62);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 3 / 4.3;
+  display: flex;
+  flex-direction: column;
+  padding: 1.3rem 1.3rem 1.2rem;
+  border-radius: 22px;
+  color: var(--tinta);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  will-change: transform;
+}
+
+/* Líneas diagonales sutiles, como las cartas de videojuego */
+.carta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255, 255, 255, 0.06) 14px 16px);
+}
+
+/* ---------- Niveles ---------- */
+.nivel-bronce {
+  --tinta: #1f1006;
+  --tinta-suave: rgba(31, 16, 6, 0.65);
+  background: linear-gradient(155deg, #5c3317, #b8733a 38%, #e2a46b 54%, #7a4a22 100%);
+}
+.nivel-plata {
+  background: linear-gradient(155deg, #4a515c, #c9ced6 38%, #f5f7fa 54%, #6b727d 100%);
+}
+.nivel-oro {
+  --tinta: #241a00;
+  --tinta-suave: rgba(36, 26, 0, 0.65);
+  background: linear-gradient(155deg, #6b5200, #edbb00 38%, #fff2b0 54%, #9a7700 100%);
+}
+.nivel-especial {
+  --tinta: #ffffff;
+  --tinta-suave: rgba(255, 255, 255, 0.75);
+  background: linear-gradient(155deg, #00204a, #004d98 30%, #3f8fe0 45%, #a50044 68%, #4a0e1e 100%);
+  box-shadow: 0 18px 50px rgba(165, 0, 68, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+/* ---------- Contenido ---------- */
+.carta-brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  mix-blend-mode: overlay;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.6), transparent 62%);
+}
+.carta:hover .carta-brillo { opacity: 1; }
+
+.carta-dorsal {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 3.6rem;
+  font-size: 8rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.carta-cabeza { display: flex; flex-direction: column; line-height: 1; }
+.carta-ovr { font-size: 3.2rem; font-weight: 800; letter-spacing: -0.04em; }
+.carta-pos { margin-top: 0.3rem; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.12em; color: var(--tinta-suave); }
+
+.carta-estado {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(7, 8, 13, 0.88);
+}
+
+.carta-nombre {
+  position: relative;
+  margin-top: auto;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--tinta-suave);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.carta-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+  text-align: center;
+}
+.carta-stats dt { margin: 0; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tinta-suave); }
+.carta-stats dd { margin: 0; font-size: 1.15rem; font-weight: 800; }
+
+/* ---------- Aparecer y inclinarse ---------- */
+.js .carta.reveal {
+  transition: opacity 0.9s ease, translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.25s ease-out;
+  transition-delay: calc(var(--i, 0) * 80ms), calc(var(--i, 0) * 80ms), 0s;
+}

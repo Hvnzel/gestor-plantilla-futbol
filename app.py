@@ -4,6 +4,7 @@ import sqlite3
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 from database import get_connection, init_db
+from valoracion import calcular_valoracion, nivel_carta
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-clave-cambiar-en-produccion")
@@ -135,9 +136,17 @@ def index():
         "disponibles": stats["disponibles"],
         "goleador": goleador,
     }
+
+    # Las cartas usan los mismos jugadores filtrados, más su valoración y nivel
+    cartas = []
+    for j in jugadores:
+        ovr = calcular_valoracion(j["goles"], j["asistencias"])
+        cartas.append({**dict(j), "ovr": ovr, "nivel": nivel_carta(ovr)})
+
     return render_template(
         "index.html",
         jugadores=jugadores,
+        cartas=cartas,
         resumen=resumen,
         top=top,
         posiciones=POSICIONES,
