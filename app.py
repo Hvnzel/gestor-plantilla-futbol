@@ -229,5 +229,19 @@ def editar(player_id):
     return redirect(url_for("index", _anchor=f"jugador-{player_id}"))
 
 
+# ---------- Delete: dar de baja ----------
+@app.route("/jugador/<int:player_id>/eliminar", methods=["POST"])
+def eliminar(player_id):
+    jugador = obtener_jugador(player_id)
+
+    conn = get_connection()
+    conn.execute("DELETE FROM players WHERE id = ?", (player_id,))
+    conn.commit()
+    conn.close()
+
+    flash(f"{jugador['nombre']} fue dado de baja.", "ok")
+    return volver("plantilla")
+
+
 if __name__ == "__main__":
     app.run(debug=True)

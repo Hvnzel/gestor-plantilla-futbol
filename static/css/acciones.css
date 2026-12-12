@@ -1,5 +1,5 @@
 /* ---------- Botones de acción en la tabla ---------- */
-.table-wrap table { min-width: 800px; }
+.table-wrap table { min-width: 900px; }
 tr[id] { scroll-margin-top: 140px; }
 
 .acciones { display: flex; gap: 0.4rem; align-items: center; white-space: nowrap; }
@@ -22,6 +22,8 @@ tr[id] { scroll-margin-top: 140px; }
 .accion-gol:hover { border-color: #edbb00; color: #edbb00; }
 .accion-asist:hover { border-color: var(--azul-3); color: var(--azul-3); }
 .accion-editar { color: var(--muted); }
+.accion-baja { color: var(--muted); }
+.accion-baja:hover { border-color: #f87171; color: #f87171; }
 
 /* ---------- Página de edición ---------- */
 .volver {
@@ -33,3 +35,39 @@ tr[id] { scroll-margin-top: 140px; }
   transition: color 0.2s;
 }
 .volver:hover { color: var(--text); }
+
+/* ---------- Ventana de confirmación ---------- */
+.modal {
+  margin: auto;
+  width: min(92vw, 440px);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  color: var(--text);
+  background:
+    linear-gradient(160deg, #141722, #0a0c13) padding-box,
+    linear-gradient(135deg, rgba(214, 58, 107, 0.8), rgba(201, 206, 214, 0.5), rgba(63, 143, 224, 0.7)) border-box;
+}
+.modal::backdrop { background: rgba(4, 5, 9, 0.72); backdrop-filter: blur(6px); }
+.modal[open] { animation: modal-in 0.25s ease; }
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.modal form { padding: 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.modal h3 { font-size: 1.5rem; letter-spacing: -0.01em; line-height: 1.25; }
+.modal-texto { color: var(--muted); font-size: 0.92rem; }
+.modal-botones { display: flex; justify-content: flex-end; gap: 0.7rem; margin-top: 0.8rem; }
+
+.btn-peligro {
+  padding: 0.65rem 1.3rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(120deg, #6e0a2b, #d63a6b 55%, #a50044);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-peligro:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(214, 58, 107, 0.35); }

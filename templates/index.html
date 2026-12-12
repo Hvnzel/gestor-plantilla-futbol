@@ -120,6 +120,9 @@
                   <button class="accion accion-asist" type="submit" title="Sumar una asistencia">+1 Asist.</button>
                 </form>
                 <a class="accion accion-editar" href="{{ url_for('editar_form', player_id=j.id) }}">Editar</a>
+                <button class="accion accion-baja" type="button" data-baja
+                        data-nombre="{{ j.nombre }}"
+                        data-action="{{ url_for('eliminar', player_id=j.id) }}">Baja</button>
               </td>
             </tr>
             {% else %}
@@ -163,8 +166,22 @@
       </form>
     </section>
   </main>
+
+  <dialog id="modal-baja" class="modal">
+    <form method="post" id="form-baja">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <p class="eyebrow">Dar de baja</p>
+      <h3>¿Dar de baja a <span id="baja-nombre" class="plata"></span>?</h3>
+      <p class="modal-texto">Se eliminará de la plantilla y esta acción no se puede deshacer.</p>
+      <div class="modal-botones">
+        <button type="button" class="btn-mini" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn-peligro">Sí, dar de baja</button>
+      </div>
+    </form>
+  </dialog>
 {% endblock %}
 
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/filtros.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/modal.js') }}" defer></script>
 {% endblock %}
