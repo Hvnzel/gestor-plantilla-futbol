@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Plantilla</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Modo Carrera</p>
+    <h1>Gestor de <span class="metal-red">Plantilla</span></h1>
+    <p class="sub">Controla tu plantilla y su rendimiento.</p>
+  </header>
+
+  <main>
+    <section class="resumen">
+      <article class="card">
+        <span class="num">{{ resumen.total }}</span>
+        <span class="label">Jugadores</span>
+      </article>
+      <article class="card">
+        <span class="num">{{ resumen.goles }}</span>
+        <span class="label">Goles totales</span>
+      </article>
+      <article class="card">
+        <span class="num">{{ resumen.disponibles }}</span>
+        <span class="label">Disponibles</span>
+      </article>
+      <article class="card">
+        {% if resumen.goleador %}
+          <span class="num">{{ resumen.goleador.goles }}</span>
+          <span class="label">Goleador: {{ resumen.goleador.nombre }}</span>
+        {% else %}
+          <span class="num">0</span>
+          <span class="label">Sin goleador</span>
+        {% endif %}
+      </article>
+    </section>
+
+    <section class="plantilla">
+      <h2>Plantilla</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Nombre</th><th>Pos</th><th>Goles</th><th>Asist.</th><th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for j in jugadores %}
+          <tr>
+            <td>{{ j.dorsal }}</td>
+            <td>{{ j.nombre }}</td>
+            <td>{{ j.posicion }}</td>
+            <td>{{ j.goles }}</td>
+            <td>{{ j.asistencias }}</td>
+            <td><span class="chip estado-{{ j.estado|lower }}">{{ j.estado }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">Todavía no hay jugadores.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

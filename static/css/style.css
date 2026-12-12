@@ -1,0 +1,70 @@
+:root {
+  --bg: #07080d;
+  --text: #eef1f5;
+  --muted: #8a919c;
+  --granate: #a50044;
+  --azul: #004d98;
+  --plata: #c9ced6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.hero { text-align: center; padding: 6rem 1rem 3rem; }
+.eyebrow { color: var(--muted); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.8rem; }
+.hero h1 { font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: 1.05; margin: 0.5rem 0; }
+.sub { color: var(--muted); }
+
+.metal-red {
+  background: linear-gradient(120deg, #4a0e1e, #d63a6b 45%, #a50044 70%, #4a0e1e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+main { max-width: 960px; margin: 0 auto; padding: 0 1rem 4rem; }
+
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.card {
+  background: linear-gradient(160deg, #141722, #0c0e15);
+  border: 1px solid #232838;
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.num {
+  font-size: 2.6rem;
+  font-weight: 700;
+  background: linear-gradient(120deg, #8a919c, #eef1f5 50%, #8a919c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.label { color: var(--muted); font-size: 0.9rem; }
+
+h2 { margin-bottom: 1rem; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.8rem 0.6rem; border-bottom: 1px solid #1b1f2d; }
+th { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
+
+.chip { padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.8rem; border: 1px solid; }
+.estado-disponible { color: #4ade80; border-color: #4ade80; }
+.estado-lesionado { color: #fb923c; border-color: #fb923c; }
+.estado-sancionado { color: #f87171; border-color: #f87171; }
