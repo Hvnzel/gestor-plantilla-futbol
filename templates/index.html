@@ -4,64 +4,92 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestor de Plantilla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+  <nav class="nav">
+    <span class="brand">Gestor<span>FC</span></span>
+    <div class="links">
+      <a href="#resumen">Resumen</a>
+      <a href="#plantilla">Plantilla</a>
+    </div>
+  </nav>
+
   <header class="hero">
+    <div class="orb"></div>
     <p class="eyebrow">Modo Carrera</p>
-    <h1>Gestor de <span class="metal-red">Plantilla</span></h1>
+    <h1><span class="plata">Gestor de</span> <span class="metal">Plantilla</span></h1>
     <p class="sub">Controla tu plantilla y su rendimiento.</p>
+    <a class="btn" href="#plantilla">Ver plantilla</a>
+    <div class="scroll-hint"></div>
   </header>
 
   <main>
-    <section class="resumen">
-      <article class="card">
-        <span class="num">{{ resumen.total }}</span>
-        <span class="label">Jugadores</span>
-      </article>
-      <article class="card">
-        <span class="num">{{ resumen.goles }}</span>
-        <span class="label">Goles totales</span>
-      </article>
-      <article class="card">
-        <span class="num">{{ resumen.disponibles }}</span>
-        <span class="label">Disponibles</span>
-      </article>
-      <article class="card">
-        {% if resumen.goleador %}
-          <span class="num">{{ resumen.goleador.goles }}</span>
-          <span class="label">Goleador: {{ resumen.goleador.nombre }}</span>
-        {% else %}
-          <span class="num">0</span>
-          <span class="label">Sin goleador</span>
-        {% endif %}
-      </article>
+    <section id="resumen" class="section">
+      <p class="eyebrow reveal">Temporada</p>
+      <h2 class="reveal">Resumen del equipo</h2>
+
+      <div class="resumen">
+        <article class="card reveal" style="--i: 0">
+          <span class="num" data-count="{{ resumen.total }}">{{ resumen.total }}</span>
+          <span class="label">Jugadores</span>
+        </article>
+        <article class="card reveal" style="--i: 1">
+          <span class="num" data-count="{{ resumen.goles }}">{{ resumen.goles }}</span>
+          <span class="label">Goles totales</span>
+        </article>
+        <article class="card reveal" style="--i: 2">
+          <span class="num" data-count="{{ resumen.disponibles }}">{{ resumen.disponibles }}</span>
+          <span class="label">Disponibles</span>
+        </article>
+        <article class="card gold reveal" style="--i: 3">
+          {% if resumen.goleador %}
+            <span class="num" data-count="{{ resumen.goleador.goles }}">{{ resumen.goleador.goles }}</span>
+            <span class="label"><strong>{{ resumen.goleador.nombre }}</strong> · goleador</span>
+          {% else %}
+            <span class="num">0</span>
+            <span class="label">Sin goleador</span>
+          {% endif %}
+        </article>
+      </div>
     </section>
 
-    <section class="plantilla">
-      <h2>Plantilla</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th><th>Nombre</th><th>Pos</th><th>Goles</th><th>Asist.</th><th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for j in jugadores %}
-          <tr>
-            <td>{{ j.dorsal }}</td>
-            <td>{{ j.nombre }}</td>
-            <td>{{ j.posicion }}</td>
-            <td>{{ j.goles }}</td>
-            <td>{{ j.asistencias }}</td>
-            <td><span class="chip estado-{{ j.estado|lower }}">{{ j.estado }}</span></td>
-          </tr>
-          {% else %}
-          <tr><td colspan="6">Todavía no hay jugadores.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <section id="plantilla" class="section">
+      <p class="eyebrow reveal">Primer equipo</p>
+      <h2 class="reveal">Plantilla</h2>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Nombre</th><th>Pos</th><th>Goles</th><th>Asist.</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for j in jugadores %}
+            <tr>
+              <td class="dorsal">{{ j.dorsal }}</td>
+              <td>{{ j.nombre }}</td>
+              <td class="pos">{{ j.posicion }}</td>
+              <td>{{ j.goles }}</td>
+              <td>{{ j.asistencias }}</td>
+              <td><span class="chip estado-{{ j.estado|lower }}">{{ j.estado }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">Todavía no hay jugadores.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
+
+  <footer class="footer">Proyecto de portafolio · Flask + SQLite</footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </body>
 </html>
