@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -16,8 +17,19 @@
     <div class="links">
       <a href="#resumen">Resumen</a>
       <a href="#plantilla">Plantilla</a>
+      <a href="#fichar">Fichar</a>
     </div>
   </nav>
+
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+    <div class="toasts">
+      {% for categoria, texto in mensajes %}
+        <div class="toast toast-{{ categoria }}">{{ texto }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
 
   <header class="hero">
     <div class="orb"></div>
@@ -85,6 +97,35 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section id="fichar" class="section">
+      <p class="eyebrow reveal">Mercado</p>
+      <h2 class="reveal">Fichar jugador</h2>
+
+      <form class="ficha reveal" action="{{ url_for('fichar') }}" method="post">
+        <label>Nombre
+          <input type="text" name="nombre" maxlength="40" required placeholder="Nombre del jugador">
+        </label>
+        <label>Dorsal
+          <input type="number" name="dorsal" min="1" max="99" required placeholder="1 - 99">
+        </label>
+        <label>Posición
+          <select name="posicion" required>
+            {% for p in posiciones %}
+            <option value="{{ p }}">{{ p }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Estado
+          <select name="estado">
+            {% for e in estados %}
+            <option value="{{ e }}">{{ e }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="btn" type="submit">Fichar</button>
+      </form>
     </section>
   </main>
 

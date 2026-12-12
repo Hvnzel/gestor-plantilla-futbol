@@ -1,0 +1,77 @@
+/* ---------- Avisos (toasts) ---------- */
+.toasts {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: grid;
+  gap: 0.6rem;
+  width: min(92vw, 460px);
+}
+.toast {
+  padding: 0.9rem 1.2rem;
+  border-radius: 14px;
+  border: 1px solid;
+  font-size: 0.92rem;
+  backdrop-filter: blur(14px);
+  animation: toast-life 5s ease forwards;
+}
+.toast-ok { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.5); background: rgba(10, 30, 20, 0.85); }
+.toast-error { color: #fecaca; border-color: rgba(248, 113, 113, 0.5); background: rgba(40, 10, 15, 0.9); }
+
+@keyframes toast-life {
+  0% { opacity: 0; transform: translateY(-12px); }
+  8% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* ---------- Formulario de fichaje ---------- */
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1.1rem;
+  align-items: end;
+  padding: 1.6rem;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(6px);
+}
+.ficha label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ficha input,
+.ficha select {
+  background: #0c0e15;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color-scheme: dark;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.ficha input:focus,
+.ficha select:focus {
+  outline: none;
+  border-color: var(--azul-3);
+  box-shadow: 0 0 0 3px rgba(63, 143, 224, 0.25);
+}
+.ficha .btn {
+  margin-top: 0;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
