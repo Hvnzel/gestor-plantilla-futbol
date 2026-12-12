@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Gestor de Plantilla{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/plantilla.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/acciones.css') }}">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <nav class="nav">
+    <span class="brand">Gestor<span>FC</span></span>
+    <div class="links">
+      <a href="{{ url_for('index') }}#resumen">Resumen</a>
+      <a href="{{ url_for('index') }}#goleadores">Goleadores</a>
+      <a href="{{ url_for('index') }}#plantilla">Plantilla</a>
+      <a href="{{ url_for('index') }}#fichar">Fichar</a>
+    </div>
+  </nav>
+
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+    <div class="toasts">
+      {% for categoria, texto in mensajes %}
+        <div class="toast toast-{{ categoria }}">{{ texto }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block contenido %}{% endblock %}
+
+  <footer class="footer">Proyecto de portafolio · Flask + SQLite</footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

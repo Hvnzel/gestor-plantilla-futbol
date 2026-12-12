@@ -1,38 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestor de Plantilla</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/plantilla.css') }}">
-  <script>document.documentElement.classList.add('js');</script>
-</head>
-<body>
-  <nav class="nav">
-    <span class="brand">Gestor<span>FC</span></span>
-    <div class="links">
-      <a href="#resumen">Resumen</a>
-      <a href="#goleadores">Goleadores</a>
-      <a href="#plantilla">Plantilla</a>
-      <a href="#fichar">Fichar</a>
-    </div>
-  </nav>
+{% extends "base.html" %}
 
-  {% with mensajes = get_flashed_messages(with_categories=true) %}
-    {% if mensajes %}
-    <div class="toasts">
-      {% for categoria, texto in mensajes %}
-        <div class="toast toast-{{ categoria }}">{{ texto }}</div>
-      {% endfor %}
-    </div>
-    {% endif %}
-  {% endwith %}
-
+{% block contenido %}
   <header class="hero">
     <div class="orb"></div>
     <p class="eyebrow">Modo Carrera</p>
@@ -130,22 +98,33 @@
         <table>
           <thead>
             <tr>
-              <th>#</th><th>Nombre</th><th>Pos</th><th>Goles</th><th>Asist.</th><th>Estado</th>
+              <th>#</th><th>Nombre</th><th>Pos</th><th>Goles</th><th>Asist.</th><th>Estado</th><th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {% for j in jugadores %}
-            <tr>
+            <tr id="jugador-{{ j.id }}">
               <td class="dorsal">{{ j.dorsal }}</td>
               <td>{{ j.nombre }}</td>
               <td class="pos">{{ j.posicion }}</td>
               <td>{{ j.goles }}</td>
               <td>{{ j.asistencias }}</td>
               <td><span class="chip estado-{{ j.estado|lower }}">{{ j.estado }}</span></td>
+              <td class="acciones">
+                <form method="post" action="{{ url_for('sumar', player_id=j.id, tipo='gol') }}">
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button class="accion accion-gol" type="submit" title="Sumar un gol">+1 Gol</button>
+                </form>
+                <form method="post" action="{{ url_for('sumar', player_id=j.id, tipo='asistencia') }}">
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button class="accion accion-asist" type="submit" title="Sumar una asistencia">+1 Asist.</button>
+                </form>
+                <a class="accion accion-editar" href="{{ url_for('editar_form', player_id=j.id) }}">Editar</a>
+              </td>
             </tr>
             {% else %}
             <tr>
-              <td colspan="6">
+              <td colspan="7">
                 {% if resumen.total == 0 %}Todavía no hay jugadores.{% else %}Ningún jugador coincide con tu búsqueda.{% endif %}
               </td>
             </tr>
@@ -184,10 +163,8 @@
       </form>
     </section>
   </main>
+{% endblock %}
 
-  <footer class="footer">Proyecto de portafolio · Flask + SQLite</footer>
-
-  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+{% block scripts %}
   <script src="{{ url_for('static', filename='js/filtros.js') }}" defer></script>
-</body>
-</html>
+{% endblock %}

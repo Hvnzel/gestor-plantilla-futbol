@@ -1,7 +1,7 @@
 import os
 import sqlite3
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 from database import get_connection, init_db
 
@@ -26,8 +26,70 @@ ORDEN_ETIQUETAS = {
     "asistencias": "Más asistencias",
     "nombre": "Nombre A-Z",
 }
+TIPOS_ESTADISTICA = {"gol": "goles", "asistencia": "asistencias"}
+MENSAJES_ESTADISTICA = {
+    "gol": "Gol de {nombre}.",
+    "asistencia": "Asistencia de {nombre}.",
+}
 
 
+# ---------- Utilidades ----------
+def leer_entero(texto, minimo, maximo):
+    try:
+        valor = int(texto.strip())
+    except ValueError:
+        return None
+    return valor if minimo <= valor <= maximo else None
+
+
+def validar_jugador(form, con_estadisticas=False):
+    """Devuelve (datos, None) si todo está bien, o (None, mensaje_de_error)."""
+    nombre = form.get("nombre", "").strip()
+    posicion = form.get("posicion", "")
+    estado = form.get("estado", "Disponible")
+    dorsal = leer_entero(form.get("dorsal", ""), 1, 99)
+
+    if not nombre or len(nombre) > 40:
+        return None, "Escribe un nombre de máximo 40 caracteres."
+    if dorsal is None:
+        return None, "El dorsal debe ser un número entre 1 y 99."
+    if posicion not in POSICIONES:
+        return None, "Elige una posición válida."
+    if estado not in ESTADOS:
+        return None, "Elige un estado válido."
+
+    datos = {"nombre": nombre, "dorsal": dorsal, "posicion": posicion, "estado": estado}
+
+    if con_estadisticas:
+        goles = leer_entero(form.get("goles", ""), 0, 999)
+        asistencias = leer_entero(form.get("asistencias", ""), 0, 999)
+        if goles is None or asistencias is None:
+            return None, "Goles y asistencias deben ser números entre 0 y 999."
+        datos["goles"] = goles
+        datos["asistencias"] = asistencias
+
+    return datos, None
+
+
+def obtener_jugador(player_id):
+    conn = get_connection()
+    jugador = conn.execute("SELECT * FROM players WHERE id = ?", (player_id,)).fetchone()
+    conn.close()
+    if jugador is None:
+        abort(404)
+    return jugador
+
+
+def volver(ancla):
+    """Regresa a la página donde estaba el usuario (con sus filtros) y baja a un punto."""
+    destino = request.form.get("next", "")
+    # Solo aceptamos rutas internas para evitar redirecciones a otros sitios
+    if destino.startswith("/") and not destino.startswith(("//", "/\\")):
+        return redirect(destino.split("#")[0] + "#" + ancla)
+    return redirect(url_for("index", _anchor=ancla))
+
+
+# ---------- Página principal ----------
 @app.route("/")
 def index():
     q = request.args.get("q", "").strip()
@@ -85,6 +147,7 @@ def index():
     )
 
 
+# ---------- Create: fichar ----------
 def error_fichaje(mensaje):
     flash(mensaje, "error")
     return redirect(url_for("index", _anchor="fichar"))
@@ -92,38 +155,78 @@ def error_fichaje(mensaje):
 
 @app.route("/fichar", methods=["POST"])
 def fichar():
-    nombre = request.form.get("nombre", "").strip()
-    posicion = request.form.get("posicion", "")
-    estado = request.form.get("estado", "Disponible")
-
-    try:
-        dorsal = int(request.form.get("dorsal", "").strip())
-    except ValueError:
-        dorsal = 0
-
-    if not nombre or len(nombre) > 40:
-        return error_fichaje("Escribe un nombre de máximo 40 caracteres.")
-    if not 1 <= dorsal <= 99:
-        return error_fichaje("El dorsal debe ser un número entre 1 y 99.")
-    if posicion not in POSICIONES:
-        return error_fichaje("Elige una posición válida.")
-    if estado not in ESTADOS:
-        return error_fichaje("Elige un estado válido.")
+    datos, error = validar_jugador(request.form)
+    if error:
+        return error_fichaje(error)
 
     conn = get_connection()
     try:
         conn.execute(
-            "INSERT INTO players (nombre, dorsal, posicion, estado) VALUES (?, ?, ?, ?)",
-            (nombre, dorsal, posicion, estado),
+            "INSERT INTO players (nombre, dorsal, posicion, estado) "
+            "VALUES (:nombre, :dorsal, :posicion, :estado)",
+            datos,
         )
         conn.commit()
     except sqlite3.IntegrityError:
-        return error_fichaje(f"El dorsal {dorsal} ya lo tiene otro jugador.")
+        return error_fichaje(f"El dorsal {datos['dorsal']} ya lo tiene otro jugador.")
     finally:
         conn.close()
 
-    flash(f"{nombre} fichado con el dorsal {dorsal}.", "ok")
+    flash(f"{datos['nombre']} fichado con el dorsal {datos['dorsal']}.", "ok")
     return redirect(url_for("index", _anchor="plantilla"))
+
+
+# ---------- Update: +1 gol / +1 asistencia ----------
+@app.route("/jugador/<int:player_id>/sumar/<tipo>", methods=["POST"])
+def sumar(player_id, tipo):
+    if tipo not in TIPOS_ESTADISTICA:
+        abort(404)
+    jugador = obtener_jugador(player_id)
+    columna = TIPOS_ESTADISTICA[tipo]  # viene de nuestro diccionario, no del usuario
+
+    conn = get_connection()
+    conn.execute(f"UPDATE players SET {columna} = {columna} + 1 WHERE id = ?", (player_id,))
+    conn.commit()
+    conn.close()
+
+    flash(MENSAJES_ESTADISTICA[tipo].format(nombre=jugador["nombre"]), "ok")
+    return volver(f"jugador-{player_id}")
+
+
+# ---------- Update: editar jugador ----------
+@app.route("/jugador/<int:player_id>/editar")
+def editar_form(player_id):
+    jugador = obtener_jugador(player_id)
+    return render_template(
+        "editar.html", jugador=jugador, posiciones=POSICIONES, estados=ESTADOS
+    )
+
+
+@app.route("/jugador/<int:player_id>/editar", methods=["POST"])
+def editar(player_id):
+    obtener_jugador(player_id)
+    datos, error = validar_jugador(request.form, con_estadisticas=True)
+    if error:
+        flash(error, "error")
+        return redirect(url_for("editar_form", player_id=player_id))
+
+    datos["id"] = player_id
+    conn = get_connection()
+    try:
+        conn.execute(
+            "UPDATE players SET nombre = :nombre, dorsal = :dorsal, posicion = :posicion, "
+            "goles = :goles, asistencias = :asistencias, estado = :estado WHERE id = :id",
+            datos,
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        flash(f"El dorsal {datos['dorsal']} ya lo tiene otro jugador.", "error")
+        return redirect(url_for("editar_form", player_id=player_id))
+    finally:
+        conn.close()
+
+    flash(f"{datos['nombre']} actualizado.", "ok")
+    return redirect(url_for("index", _anchor=f"jugador-{player_id}"))
 
 
 if __name__ == "__main__":

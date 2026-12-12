@@ -1,0 +1,35 @@
+/* ---------- Botones de acción en la tabla ---------- */
+.table-wrap table { min-width: 800px; }
+tr[id] { scroll-margin-top: 140px; }
+
+.acciones { display: flex; gap: 0.4rem; align-items: center; white-space: nowrap; }
+.acciones form { margin: 0; }
+
+.accion {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.accion:hover { border-color: var(--plata-2); background: rgba(255, 255, 255, 0.06); }
+.accion-gol:hover { border-color: #edbb00; color: #edbb00; }
+.accion-asist:hover { border-color: var(--azul-3); color: var(--azul-3); }
+.accion-editar { color: var(--muted); }
+
+/* ---------- Página de edición ---------- */
+.volver {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+.volver:hover { color: var(--text); }
