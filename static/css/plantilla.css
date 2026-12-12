@@ -1,0 +1,91 @@
+/* ---------- Top goleadores ---------- */
+.podio { list-style: none; display: grid; gap: 0.9rem; }
+.podio-item {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.1rem 1.4rem;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+.podio-item:hover {
+  border-color: rgba(201, 206, 214, 0.4);
+  background: linear-gradient(90deg, rgba(165, 0, 68, 0.12), rgba(0, 77, 152, 0.12));
+}
+.puesto {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #0a0c13;
+}
+.puesto-1 { background: linear-gradient(135deg, #8a6b00, #edbb00 40%, #fff2b0 55%, #edbb00 75%, #8a6b00); }
+.puesto-2 { background: linear-gradient(135deg, #6b727d, #eef1f5 45%, #c9ced6 60%, #6b727d); }
+.puesto-3 { background: linear-gradient(135deg, #5c3317, #cd7f32 45%, #f0b27a 58%, #8c5a2b); }
+.podio-info { display: flex; flex-direction: column; flex: 1; }
+.podio-info span { color: var(--muted); font-size: 0.85rem; }
+.podio-goles { font-size: 2rem; font-weight: 800; display: flex; align-items: baseline; gap: 0.4rem; }
+.podio-goles small { font-size: 0.72rem; font-weight: 500; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.podio-vacio { color: var(--muted); }
+
+/* ---------- Filtros de la plantilla ---------- */
+.filtros { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; margin-bottom: 1.2rem; }
+.filtros input[type="search"],
+.filtros select {
+  background: #0c0e15;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.7rem 1.1rem;
+  font: inherit;
+  color-scheme: dark;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.filtros input[type="search"] { flex: 1 1 220px; }
+.filtros input[type="search"]:focus,
+.filtros select:focus {
+  outline: none;
+  border-color: var(--azul-3);
+  box-shadow: 0 0 0 3px rgba(63, 143, 224, 0.25);
+}
+
+.pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.pill { position: relative; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill span {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.pill:hover span { color: var(--text); border-color: rgba(201, 206, 214, 0.4); }
+.pill input:checked + span {
+  color: #0a0c13;
+  border-color: transparent;
+  background: linear-gradient(120deg, #8a919c, #eef1f5 45%, #c9ced6 60%, #8a919c);
+}
+.pill input:focus-visible + span { box-shadow: 0 0 0 3px rgba(63, 143, 224, 0.35); }
+
+.btn-mini {
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.btn-mini:hover { border-color: var(--plata-2); }
+.limpiar { color: var(--muted); font-size: 0.85rem; }
+.limpiar:hover { color: var(--text); }
+.conteo { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }

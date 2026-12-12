@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/plantilla.css') }}">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -16,6 +17,7 @@
     <span class="brand">Gestor<span>FC</span></span>
     <div class="links">
       <a href="#resumen">Resumen</a>
+      <a href="#goleadores">Goleadores</a>
       <a href="#plantilla">Plantilla</a>
       <a href="#fichar">Fichar</a>
     </div>
@@ -70,9 +72,59 @@
       </div>
     </section>
 
+    <section id="goleadores" class="section">
+      <p class="eyebrow reveal">Pichichi</p>
+      <h2 class="reveal">Top goleadores</h2>
+
+      <ol class="podio">
+        {% for g in top %}
+        <li class="podio-item reveal" style="--i: {{ loop.index0 }}">
+          <span class="puesto puesto-{{ loop.index }}">{{ loop.index }}</span>
+          <div class="podio-info">
+            <strong>{{ g.nombre }}</strong>
+            <span>#{{ g.dorsal }} · {{ g.posicion }}</span>
+          </div>
+          <span class="podio-goles">{{ g.goles }}<small>goles</small></span>
+        </li>
+        {% else %}
+        <li class="podio-vacio">Aún no hay goles registrados.</li>
+        {% endfor %}
+      </ol>
+    </section>
+
     <section id="plantilla" class="section">
       <p class="eyebrow reveal">Primer equipo</p>
       <h2 class="reveal">Plantilla</h2>
+
+      <form class="filtros reveal" method="get" action="{{ url_for('index') }}#plantilla">
+        <input type="search" name="q" value="{{ filtros.q }}" placeholder="Buscar por nombre">
+
+        <div class="pills">
+          <label class="pill">
+            <input type="radio" name="pos" value="" {% if not filtros.pos %}checked{% endif %}>
+            <span>Todos</span>
+          </label>
+          {% for p in posiciones %}
+          <label class="pill">
+            <input type="radio" name="pos" value="{{ p }}" {% if filtros.pos == p %}checked{% endif %}>
+            <span>{{ p }}</span>
+          </label>
+          {% endfor %}
+        </div>
+
+        <select name="orden">
+          {% for clave, texto in ordenes.items() %}
+          <option value="{{ clave }}" {% if filtros.orden == clave %}selected{% endif %}>{{ texto }}</option>
+          {% endfor %}
+        </select>
+
+        <button class="btn-mini" type="submit">Aplicar</button>
+        {% if filtros.q or filtros.pos or filtros.orden != 'dorsal' %}
+          <a class="limpiar" href="{{ url_for('index') }}#plantilla">Limpiar</a>
+        {% endif %}
+      </form>
+
+      <p class="conteo">Mostrando {{ jugadores|length }} de {{ resumen.total }} jugadores</p>
 
       <div class="table-wrap reveal">
         <table>
@@ -92,7 +144,11 @@
               <td><span class="chip estado-{{ j.estado|lower }}">{{ j.estado }}</span></td>
             </tr>
             {% else %}
-            <tr><td colspan="6">Todavía no hay jugadores.</td></tr>
+            <tr>
+              <td colspan="6">
+                {% if resumen.total == 0 %}Todavía no hay jugadores.{% else %}Ningún jugador coincide con tu búsqueda.{% endif %}
+              </td>
+            </tr>
             {% endfor %}
           </tbody>
         </table>
@@ -132,5 +188,6 @@
   <footer class="footer">Proyecto de portafolio · Flask + SQLite</footer>
 
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/filtros.js') }}" defer></script>
 </body>
 </html>

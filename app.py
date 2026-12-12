@@ -12,25 +12,76 @@ init_db()
 POSICIONES = ("POR", "DEF", "MED", "DEL")
 ESTADOS = ("Disponible", "Lesionado", "Sancionado")
 
+# Los nombres de columna no pueden ir como parámetro (?), así que solo
+# permitimos estas opciones fijas y nunca texto que venga del usuario.
+ORDENES = {
+    "dorsal": "dorsal ASC",
+    "goles": "goles DESC, nombre ASC",
+    "asistencias": "asistencias DESC, nombre ASC",
+    "nombre": "nombre COLLATE NOCASE ASC",
+}
+ORDEN_ETIQUETAS = {
+    "dorsal": "Dorsal",
+    "goles": "Más goles",
+    "asistencias": "Más asistencias",
+    "nombre": "Nombre A-Z",
+}
+
 
 @app.route("/")
 def index():
+    q = request.args.get("q", "").strip()
+    pos = request.args.get("pos", "")
+    orden = request.args.get("orden", "dorsal")
+    if orden not in ORDENES:
+        orden = "dorsal"
+    if pos not in POSICIONES:
+        pos = ""
+
+    consulta = "SELECT * FROM players WHERE 1 = 1"
+    parametros = []
+    if q:
+        consulta += " AND nombre LIKE ?"
+        parametros.append(f"%{q}%")
+    if pos:
+        consulta += " AND posicion = ?"
+        parametros.append(pos)
+    consulta += f" ORDER BY {ORDENES[orden]}"
+
     conn = get_connection()
-    jugadores = conn.execute("SELECT * FROM players ORDER BY dorsal").fetchall()
+    jugadores = conn.execute(consulta, parametros).fetchall()
+
+    # El resumen y el top son de TODA la plantilla, no dependen del filtro
+    stats = conn.execute(
+        "SELECT COUNT(*) AS total, "
+        "COALESCE(SUM(goles), 0) AS goles, "
+        "COALESCE(SUM(estado = 'Disponible'), 0) AS disponibles "
+        "FROM players"
+    ).fetchone()
+    goleador = conn.execute(
+        "SELECT nombre, goles FROM players ORDER BY goles DESC, asistencias DESC LIMIT 1"
+    ).fetchone()
+    top = conn.execute(
+        "SELECT nombre, dorsal, posicion, goles FROM players "
+        "WHERE goles > 0 ORDER BY goles DESC, asistencias DESC LIMIT 3"
+    ).fetchall()
     conn.close()
 
     resumen = {
-        "total": len(jugadores),
-        "goles": sum(j["goles"] for j in jugadores),
-        "disponibles": sum(1 for j in jugadores if j["estado"] == "Disponible"),
-        "goleador": max(jugadores, key=lambda j: j["goles"]) if jugadores else None,
+        "total": stats["total"],
+        "goles": stats["goles"],
+        "disponibles": stats["disponibles"],
+        "goleador": goleador,
     }
     return render_template(
         "index.html",
         jugadores=jugadores,
         resumen=resumen,
+        top=top,
         posiciones=POSICIONES,
         estados=ESTADOS,
+        ordenes=ORDEN_ETIQUETAS,
+        filtros={"q": q, "pos": pos, "orden": orden},
     )
 
 
