@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/plantilla.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/acciones.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/cartas.css') }}">
+  {% block estilos %}{% endblock %}
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -22,6 +23,7 @@
       <a href="{{ url_for('index') }}#goleadores">Goleadores</a>
       <a href="{{ url_for('index') }}#plantilla">Plantilla</a>
       <a href="{{ url_for('index') }}#cartas">Cartas</a>
+      <a href="{{ url_for('index') }}#estadisticas">Estadísticas</a>
       <a href="{{ url_for('index') }}#fichar">Fichar</a>
     </div>
   </nav>

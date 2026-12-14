@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
+{% block estilos %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/graficos.css') }}">
+{% endblock %}
+
 {% block contenido %}
   <header class="hero">
     <div class="orb"></div>
@@ -170,6 +174,36 @@
       </div>
     </section>
 
+    <section id="estadisticas" class="section">
+      <p class="eyebrow reveal">Análisis</p>
+      <h2 class="reveal">Estadísticas del equipo</h2>
+
+      <div class="graficos">
+        <div class="panel reveal">
+          <h3>Goles y asistencias</h3>
+          <div class="lienzo"><canvas id="grafico-rendimiento"></canvas></div>
+        </div>
+        <div class="panel reveal">
+          <h3>Plantilla por posición</h3>
+          <div class="lienzo"><canvas id="grafico-posiciones"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel comparador reveal">
+        <h3>Comparar jugadores</h3>
+        <div class="comparador-controles">
+          <label>Jugador A <select id="comparar-a"></select></label>
+          <label>Jugador B <select id="comparar-b"></select></label>
+        </div>
+        <div class="comparador-cuerpo">
+          <div class="lienzo"><canvas id="grafico-comparador"></canvas></div>
+          <table class="comparador-tabla" id="tabla-comparador"></table>
+        </div>
+      </div>
+
+      <script id="datos-jugadores" type="application/json">{{ datos|tojson }}</script>
+    </section>
+
     <section id="fichar" class="section">
       <p class="eyebrow reveal">Mercado</p>
       <h2 class="reveal">Fichar jugador</h2>
@@ -218,4 +252,6 @@
   <script src="{{ url_for('static', filename='js/filtros.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/modal.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/cartas.js') }}" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="{{ url_for('static', filename='js/graficos.js') }}" defer></script>
 {% endblock %}

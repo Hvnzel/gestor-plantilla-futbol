@@ -81,6 +81,12 @@ def obtener_jugador(player_id):
     return jugador
 
 
+def con_valoracion(fila):
+    """Convierte una fila de la base de datos en un diccionario con valoración y nivel."""
+    ovr = calcular_valoracion(fila["goles"], fila["asistencias"])
+    return {**dict(fila), "ovr": ovr, "nivel": nivel_carta(ovr)}
+
+
 def volver(ancla):
     """Regresa a la página donde estaba el usuario (con sus filtros) y baja a un punto."""
     destino = request.form.get("next", "")
@@ -114,7 +120,8 @@ def index():
     conn = get_connection()
     jugadores = conn.execute(consulta, parametros).fetchall()
 
-    # El resumen y el top son de TODA la plantilla, no dependen del filtro
+    # El resumen, el top y las estadísticas son de TODA la plantilla, no dependen del filtro
+    todos = conn.execute("SELECT * FROM players ORDER BY dorsal").fetchall()
     stats = conn.execute(
         "SELECT COUNT(*) AS total, "
         "COALESCE(SUM(goles), 0) AS goles, "
@@ -137,16 +144,11 @@ def index():
         "goleador": goleador,
     }
 
-    # Las cartas usan los mismos jugadores filtrados, más su valoración y nivel
-    cartas = []
-    for j in jugadores:
-        ovr = calcular_valoracion(j["goles"], j["asistencias"])
-        cartas.append({**dict(j), "ovr": ovr, "nivel": nivel_carta(ovr)})
-
     return render_template(
         "index.html",
         jugadores=jugadores,
-        cartas=cartas,
+        cartas=[con_valoracion(j) for j in jugadores],
+        datos=[con_valoracion(j) for j in todos],
         resumen=resumen,
         top=top,
         posiciones=POSICIONES,
