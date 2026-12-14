@@ -3,6 +3,7 @@
 {% block estilos %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/graficos.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/alineacion.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/asistente.css') }}">
 {% endblock %}
 
 {% block contenido %}
@@ -284,6 +285,38 @@
       </div>
     </form>
   </dialog>
+
+  <button class="asistente-boton" id="asistente-abrir" type="button"
+          aria-expanded="false" aria-controls="asistente-panel">
+    <span class="asistente-chip">IA</span> Asistente DT
+  </button>
+
+  <section class="asistente-panel" id="asistente-panel" aria-label="Asistente DT" hidden>
+    <header class="asistente-cabecera">
+      <div>
+        <strong>Asistente DT</strong>
+        <small>IA local · solo consulta</small>
+      </div>
+      <div class="asistente-acciones">
+        <button type="button" id="asistente-limpiar">Nueva</button>
+        <button type="button" id="asistente-cerrar" aria-label="Cerrar el asistente">×</button>
+      </div>
+    </header>
+
+    <div class="asistente-mensajes" id="asistente-mensajes" aria-live="polite"></div>
+
+    <div class="asistente-sugerencias" id="asistente-sugerencias">
+      <button type="button" data-pregunta="¿Quién debería ser titular y por qué?">¿Quién debería ser titular?</button>
+      <button type="button" data-pregunta="¿Quién es el máximo goleador?">¿Quién es el goleador?</button>
+      <button type="button" data-pregunta="¿Qué jugadores no están disponibles?">¿Quién no está disponible?</button>
+    </div>
+
+    <form class="asistente-form" id="asistente-form">
+      <input type="text" id="asistente-entrada" maxlength="300" autocomplete="off" required
+             placeholder="Pregunta sobre tu plantilla">
+      <button type="submit" id="asistente-enviar">Enviar</button>
+    </form>
+  </section>
 {% endblock %}
 
 {% block scripts %}
@@ -291,6 +324,7 @@
   <script src="{{ url_for('static', filename='js/modal.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/cartas.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/alineacion.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/asistente.js') }}" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
   <script src="{{ url_for('static', filename='js/graficos.js') }}" defer></script>
 {% endblock %}

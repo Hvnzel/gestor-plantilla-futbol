@@ -10,7 +10,7 @@ from alineacion import FORMACIONES, ORDEN_POSICIONES, construir_estado
 from valoracion import calcular_valoracion, nivel_carta
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-MODELO = os.environ.get("MODELO_OLLAMA", "gemma3:4b")
+MODELO = os.environ.get("MODELO_OLLAMA", "gemma3:latest")
 MAX_MENSAJES = 8  # cuántos mensajes recientes se le envían al modelo
 
 INSTRUCCIONES = """Eres el asistente del director técnico de un equipo de fútbol. Respondes SIEMPRE en español, de forma breve y clara.
@@ -21,7 +21,8 @@ Reglas:
 - Para recomendar titulares apóyate en el ONCE IDEAL CALCULADO y explica el porqué con los números (goles, asistencias, valoración).
 - Un jugador lesionado o sancionado no puede ser titular.
 - Eres solo de consulta: no puedes fichar, editar ni cambiar la alineación. Si te lo piden, explica que deben hacerlo en la página.
-- Si la pregunta no tiene que ver con el equipo, responde en una sola frase que solo ayudas con la plantilla."""
+- Si la pregunta no tiene que ver con el equipo, responde en una sola frase que solo ayudas con la plantilla.
+- Escribe en texto plano: sin Markdown, sin asteriscos ni almohadillas. Para listas usa guiones."""
 
 
 def limpiar(texto, maximo=40):

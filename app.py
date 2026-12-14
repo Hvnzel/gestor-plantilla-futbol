@@ -1,7 +1,18 @@
 import os
 import sqlite3
 
-from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import (
+    Flask,
+    Response,
+    abort,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    stream_with_context,
+    url_for,
+)
 
 from alineacion import (
     FORMACIONES,
@@ -10,6 +21,7 @@ from alineacion import (
     guardar_formacion,
     quitar_puesto,
 )
+from asistente import construir_contexto, preparar_mensajes, responder
 from database import get_connection, init_db
 from valoracion import calcular_valoracion, nivel_carta
 
@@ -305,6 +317,31 @@ def api_alineacion_quitar():
     if not isinstance(puesto, str):
         return jsonify(error="Datos incompletos."), 400
     return responder_alineacion(lambda conn: quitar_puesto(conn, puesto))
+
+
+# ---------- API del asistente DT (respuesta en streaming) ----------
+@app.route("/api/asistente", methods=["POST"])
+def api_asistente():
+    historial = (request.get_json(silent=True) or {}).get("mensajes")
+    if not isinstance(historial, list):
+        return jsonify(error="Faltan los mensajes."), 400
+
+    mensajes = preparar_mensajes(historial)
+    if not mensajes or mensajes[-1]["role"] != "user":
+        return jsonify(error="El último mensaje debe ser una pregunta tuya."), 400
+
+    # El contexto se arma en cada pregunta, así el asistente siempre ve la plantilla actual
+    conn = get_connection()
+    try:
+        contexto = construir_contexto(conn)
+    finally:
+        conn.close()
+
+    return Response(
+        stream_with_context(responder(mensajes, contexto)),
+        mimetype="text/plain",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 if __name__ == "__main__":
