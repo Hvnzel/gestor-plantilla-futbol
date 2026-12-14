@@ -1,8 +1,15 @@
 import os
 import sqlite3
 
-from flask import Flask, abort, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
 
+from alineacion import (
+    FORMACIONES,
+    asignar_jugador,
+    construir_estado,
+    guardar_formacion,
+    quitar_puesto,
+)
 from database import get_connection, init_db
 from valoracion import calcular_valoracion, nivel_carta
 
@@ -120,7 +127,7 @@ def index():
     conn = get_connection()
     jugadores = conn.execute(consulta, parametros).fetchall()
 
-    # El resumen, el top y las estadísticas son de TODA la plantilla, no dependen del filtro
+    # El resumen, el top, las estadísticas y la alineación son de TODA la plantilla
     todos = conn.execute("SELECT * FROM players ORDER BY dorsal").fetchall()
     stats = conn.execute(
         "SELECT COUNT(*) AS total, "
@@ -135,6 +142,7 @@ def index():
         "SELECT nombre, dorsal, posicion, goles FROM players "
         "WHERE goles > 0 ORDER BY goles DESC, asistencias DESC LIMIT 3"
     ).fetchall()
+    alineacion = construir_estado(conn)
     conn.close()
 
     resumen = {
@@ -149,6 +157,7 @@ def index():
         jugadores=jugadores,
         cartas=[con_valoracion(j) for j in jugadores],
         datos=[con_valoracion(j) for j in todos],
+        alineacion=alineacion,
         resumen=resumen,
         top=top,
         posiciones=POSICIONES,
@@ -246,12 +255,56 @@ def eliminar(player_id):
     jugador = obtener_jugador(player_id)
 
     conn = get_connection()
-    conn.execute("DELETE FROM players WHERE id = ?", (player_id,))
+    conn.execute("DELETE FROM players WHERE id = ?", (player_id,))  # su puesto en la alineación se borra solo
     conn.commit()
     conn.close()
 
     flash(f"{jugador['nombre']} fue dado de baja.", "ok")
     return volver("plantilla")
+
+
+# ---------- API JSON de la alineación ----------
+def responder_alineacion(accion):
+    """Ejecuta una acción sobre la alineación y devuelve el estado nuevo en JSON."""
+    conn = get_connection()
+    try:
+        error = accion(conn)
+        if error:
+            return jsonify(error=error), 400
+        return jsonify(construir_estado(conn))
+    finally:
+        conn.close()
+
+
+@app.route("/api/alineacion")
+def api_alineacion():
+    return responder_alineacion(lambda conn: None)
+
+
+@app.route("/api/alineacion/formacion", methods=["POST"])
+def api_alineacion_formacion():
+    formacion = (request.get_json(silent=True) or {}).get("formacion")
+    if formacion not in FORMACIONES:
+        return jsonify(error="Formación no válida."), 400
+    return responder_alineacion(lambda conn: guardar_formacion(conn, formacion))
+
+
+@app.route("/api/alineacion/asignar", methods=["POST"])
+def api_alineacion_asignar():
+    datos = request.get_json(silent=True) or {}
+    puesto = datos.get("puesto")
+    jugador = datos.get("jugador")
+    if not isinstance(puesto, str) or not isinstance(jugador, int):
+        return jsonify(error="Datos incompletos."), 400
+    return responder_alineacion(lambda conn: asignar_jugador(conn, puesto, jugador))
+
+
+@app.route("/api/alineacion/quitar", methods=["POST"])
+def api_alineacion_quitar():
+    puesto = (request.get_json(silent=True) or {}).get("puesto")
+    if not isinstance(puesto, str):
+        return jsonify(error="Datos incompletos."), 400
+    return responder_alineacion(lambda conn: quitar_puesto(conn, puesto))
 
 
 if __name__ == "__main__":

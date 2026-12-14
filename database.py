@@ -15,6 +15,7 @@ JUGADORES_PRUEBA = [
 def get_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row  # permite leer columnas por nombre
+    conn.execute("PRAGMA foreign_keys = ON")  # sin esto, ON DELETE CASCADE no funciona
     return conn
 
 
@@ -30,6 +31,24 @@ def init_db():
             goles INTEGER NOT NULL DEFAULT 0,
             asistencias INTEGER NOT NULL DEFAULT 0,
             estado TEXT NOT NULL DEFAULT 'Disponible'
+        )
+        """
+    )
+    # Alineación: un puesto (slot) tiene como máximo un jugador y un jugador ocupa un solo puesto
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS lineup (
+            slot TEXT PRIMARY KEY,
+            player_id INTEGER NOT NULL UNIQUE REFERENCES players(id) ON DELETE CASCADE
+        )
+        """
+    )
+    # Configuraciones sueltas (por ahora, la formación elegida)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
         )
         """
     )

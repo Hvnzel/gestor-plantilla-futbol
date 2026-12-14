@@ -2,6 +2,7 @@
 
 {% block estilos %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/graficos.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/alineacion.css') }}">
 {% endblock %}
 
 {% block contenido %}
@@ -174,6 +175,43 @@
       </div>
     </section>
 
+    <section id="alineacion" class="section">
+      <p class="eyebrow reveal">Táctica</p>
+      <h2 class="reveal">Alineación</h2>
+
+      <div class="tactica reveal">
+        <div class="tactica-barra">
+          <label>Formación
+            <select id="formacion"></select>
+          </label>
+          <p class="conteo" id="contador-titulares"></p>
+          <div class="tactica-media">
+            <span id="media-once">0</span>
+            <small>Media del once</small>
+          </div>
+        </div>
+
+        <div class="tactica-cuerpo">
+          <div class="cancha" id="cancha">
+            <span class="linea-medio"></span>
+            <span class="circulo"></span>
+            <span class="area area-arriba"></span>
+            <span class="area area-abajo"></span>
+            <div class="puestos" id="puestos"></div>
+          </div>
+
+          <aside class="banca">
+            <h3>Banca</h3>
+            <ul id="banca"></ul>
+          </aside>
+        </div>
+
+        <p class="aviso" id="alineacion-aviso" role="status"></p>
+      </div>
+
+      <script id="datos-alineacion" type="application/json">{{ alineacion|tojson }}</script>
+    </section>
+
     <section id="estadisticas" class="section">
       <p class="eyebrow reveal">Análisis</p>
       <h2 class="reveal">Estadísticas del equipo</h2>
@@ -252,6 +290,7 @@
   <script src="{{ url_for('static', filename='js/filtros.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/modal.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/cartas.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/alineacion.js') }}" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
   <script src="{{ url_for('static', filename='js/graficos.js') }}" defer></script>
 {% endblock %}
